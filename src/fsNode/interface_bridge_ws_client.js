@@ -5,7 +5,12 @@ const { QueueStream } = require('../utils/queue.js')
 const stream = require('stream')
 
 const { Directory } = require('./directory.js')
-module.exports = async () => Directory("/", await Interface());
+module.exports = async () => {
+  const fsInterface = await Interface();
+  return fsInterface 
+    ? Directory("/", fsInterface)
+    : null;
+}
 
 
 function openSocket (url) {
@@ -14,6 +19,10 @@ function openSocket (url) {
     socket.onopen = () => {
       // console.log("SOCKET OPEN", {event})
       resolve(socket)
+    }
+    socket.onerror = (err) => {
+      console.error("Error connecting fsNode websocket", err);
+      resolve(null);
     }
   })
 }
@@ -58,6 +67,10 @@ async function Interface () {
   let nextReqId = 1;
   const requests = {};
   const socket = await socketPromise;
+
+  if (!socket) {
+    return null;
+  }
 
   socket.onclose = (event) => console.log("SOCKET CLOSE", {event});
   socket.onerror = (event) => console.error("SOCKET ERROR", {event});

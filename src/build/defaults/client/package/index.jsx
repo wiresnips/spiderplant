@@ -1,4 +1,5 @@
 const { OwnDir } = require('owndir.package');
+import FsInterfaceHttp from "./fsNode/interface_bridge_http_client.js"
 import FsInterfaceWs from "./fsNode/interface_bridge_ws_client.js"
 
 import React from 'react';
@@ -6,9 +7,18 @@ import ReactDOM from 'react-dom';
 import { BrowserRouter, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 (async function () {
-  const fsNodeRoot = await FsInterfaceWs();
-  OwnDir.injectFsRoot(fsNodeRoot);
-  initClient(fsNodeRoot)
+  const fsNodeRoot = (
+    (await FsInterfaceWs()) || 
+    (await FsInterfaceHttp())
+  );
+
+  if (!fsNodeRoot) {
+    console.error("Unable to connect fsNode interface");
+  }
+  else {
+    OwnDir.injectFsRoot(fsNodeRoot);
+    initClient(fsNodeRoot)
+  }
 })()
 
 function ClientRouter ({ root }) {

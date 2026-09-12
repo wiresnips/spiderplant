@@ -14,7 +14,9 @@ const bundle = require('./build/bundle.js')
 
 const FsInterface = require('./fsNode/interface_server.js')
 const router = require('./fsNode/router.js')
-const { FsServer: ClientFsServerWs } = require('./fsNode/interface_bridge_ws_server.js')
+const { FsServer: FsServerWs } = require('./fsNode/interface_bridge_ws_server.js')
+const { FsRouter: FsRouterHttp } = require('./fsNode/interface_bridge_http_server.js')
+const StaticRouter = require('./utils/staticRouter.js');
 
 
 var args = (require('yargs/yargs')(process.argv.slice(2))
@@ -45,8 +47,8 @@ var args = (require('yargs/yargs')(process.argv.slice(2))
   })
   .option('client-fs', {
     description: 'Enable client filesystem operations',
-    choices: ['none', 'ws'],
-    default: 'ws',
+    choices: ['none', 'ws', 'http'],
+    default: 'http',
     type: 'string'
   })
   .argv);
@@ -70,6 +72,12 @@ if (!fs.statSync(path).isDirectory()) {
   process.exit(1)
 }
 
+const rootOwndirPath = resolve(path, ".owndir");
+if (!fs.statSync(rootOwndirPath).isDirectory()) {
+  console.log(`${rootOwndirPath} is not a directory.`)
+  process.exit(1)
+}
+
 // we store the built artifacts "here" (with the owndir-server)
 // because we want to keep it (faster launch), and DON'T want to pollute the owndir itself
 const pathHash = crypto.createHash('sha1').update(path).digest('base64url');
@@ -83,16 +91,11 @@ process.on('unhandledRejection', (error, promise) => {
 (async function () {
   const forceBuild = args.build;
   const clientFsInterfaceWs = (args.clientFs == 'ws');
+  const clientFsInterfaceHttp = (args.clientFs == 'http');
 
   const packageDir = resolve(buildDir, "package")
   if (forceBuild || !(await isFile(resolve(packageDir, 'index.js')))) {
     await assemble(path, packageDir);
-  }
-
-  const serverDistPath = await bundle(path, buildDir, "server", forceBuild);
-  if (!serverDistPath) {
-    console.log("server build failed");
-    return;
   }
 
   const clientDistPath = await bundle(path, buildDir, "client", forceBuild);
@@ -105,17 +108,21 @@ process.on('unhandledRejection', (error, promise) => {
     return;
   }
 
+  // express isn't playing nicely with emoji literals
+  const fsNodeUrlMatcher = ["/%F0%9F%AA%B4", "/🪴"]; 
+
   const app = express();
   if (args.verbose) {
     app.use((req, res, next) => {
-      console.info(new Date().getTime(), "REQUEST:", req.originalUrl);
-      res.on('finish', () => console.info(new Date().getTime(), req.method, req.originalUrl, res.statusCode));
+      const cleanUrl = req.originalUrl.replace(fsNodeUrlMatcher[0], fsNodeUrlMatcher[1])
+      console.info(new Date().getTime(), "REQUEST:",  req.method, cleanUrl);
+      res.on('finish', () => console.info(new Date().getTime(), req.method, cleanUrl, res.statusCode));
       next();
     })
   }
 
   if (!clientFsInterfaceWs) {
-    app.use((re, res, next) => {
+    app.use((req, res, next) => {
       const { upgrade } = req.headers
       if (upgrade) {
         return res.status(400).end();
@@ -137,8 +144,6 @@ process.on('unhandledRejection', (error, promise) => {
       maxAge: 259200000, // three days
     }
   });
-
-
   app.use(sessionMiddleware);
 
   const authToken = crypto.randomBytes(64).toString('base64url');
@@ -159,15 +164,10 @@ process.on('unhandledRejection', (error, promise) => {
   const fsNodeRoot = FsInterface(path);
 
   if (clientFsInterfaceHttp) {
-    app.use(fsNodeUrlMatcher, FsRouter(fsNodeRoot));
+    app.use(fsNodeUrlMatcher, FsRouterHttp(fsNodeRoot));
   }
-  const { OwnDir, Router } = require(serverDistPath);
-  OwnDir.injectFsRoot(fsNodeRoot);
 
-  // these arguments are bullshit, I have not discovered the interface yet
-  // but I think (hope) I'm starting to converge towards something defensible
-  const owndirRouter = Router({ fsNodeRoot })
-  app.use(owndirRouter);
+  app.use(await StaticRouter(fsNodeRoot));
 
   const server = app.listen(args.port, args.host, () => {
     const serverAddr = server.address();
@@ -188,8 +188,14 @@ process.on('unhandledRejection', (error, promise) => {
 
 
   if (clientFsInterfaceWs) {
-    ClientFsServerWs(server, sessionMiddleware, fsNodeRoot);
+    FsServerWs(server, sessionMiddleware, fsNodeRoot);
   }
+
+  if (clientFsInterfaceHttp) {
+    // this is mostly here so that interface_bridge_http_server can detect dropped clients and clean up SSE channels
+    server.on('connection', (socket) => {
+      socket.setKeepAlive(true, 30 * 1000);
+    });
   }
 
 })()
