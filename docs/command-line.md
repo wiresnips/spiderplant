@@ -8,7 +8,7 @@
 ### `-p`, `--port` 
 Specify a port to run the server on. If not specified, a random available port will be chosen.
 
-Eg: `node src/index.js --port 4321 ~/my-owndir`
+Eg: `node src/index.js --port 4321 ~/my-spiderplant`
 
 
 ### `-h`, `--host`
@@ -26,11 +26,11 @@ Usually used in conjuction with `--build`.
 ### `-b`, `--build`
 Set this flag to force a build. Defaults to `false`.
 
-By default, the server prefers not to run "unnecessary" builds. If the built code is absent, it will build. Otherwise, it will blindly load it. If you update the `.owndir` code, this flag will need to be set for the changes to be "taken up".
+By default, the server prefers not to run "unnecessary" builds. If the built code is absent, it will build. Otherwise, it will blindly load it. If you update the `.spiderplant` code, this flag will need to be set for the changes to be "taken up".
 
-force build and run: `node src/index.js --build ~/my-owndir`
+force build and run: `node src/index.js --build ~/my-spiderplant`
 
-build only: `node src/index.js --build --run false ~/my-owndir`
+build only: `node src/index.js --build --run false ~/my-spiderplant`
 
 see also: [build](./build.md)
 

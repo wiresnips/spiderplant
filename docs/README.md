@@ -4,7 +4,7 @@ Okay, let's start with _goals_. I want an educational document that solves a cou
 
 They do cascade into each other, though. And I can cut out almost _all_ of the philosophizing, and just let the bloody product speak for itself. Won't that be nice?
 
-## What is OwnDir (ie, for non-programmers)
+## What is Spiderplant (ie, for non-programmers)
 - This is a way to have _personal_ (single-user) webapps
   - personal like how a car is personal, as opposed to a bus
   - personalization as in customization is also possible, but that's incidental

@@ -1,4 +1,4 @@
-const { OwnDir } = require('owndir.package');
+const { Spiderplant } = require('spiderplant.package');
 import FsInterfaceHttp from "./fsNode/interface_bridge_http_client.js"
 import FsInterfaceWs from "./fsNode/interface_bridge_ws_client.js"
 
@@ -16,7 +16,7 @@ import { BrowserRouter, useLocation, useNavigate, useSearchParams } from 'react-
     console.error("Unable to connect fsNode interface");
   }
   else {
-    OwnDir.injectFsRoot(fsNodeRoot);
+    Spiderplant.injectFsRoot(fsNodeRoot);
     initClient(fsNodeRoot)
   }
 })()
@@ -40,7 +40,7 @@ function ClientRouter ({ root }) {
   }
   
   return <>
-      <h1>OwnDir {pathname}</h1>
+      <h1>Spiderplant {pathname}</h1>
       <p>You are seeing this page because no frame function has been provided.</p>
   </>
 }
@@ -71,7 +71,7 @@ function initClient (fsNodeRoot) {
 
 
 async function moduleClass (modulePath) {
-  // note it's important that modulePath match what's emitted into "owndirModulePath" by assemble.js
+  // note it's important that modulePath match what's emitted into "spiderplantModulePath" by assemble.js
   // and that the output be identical to what is produced by client/bundler/esbuild scopeCssByModule
   const encoder = new TextEncoder();
   const data = encoder.encode(modulePath);

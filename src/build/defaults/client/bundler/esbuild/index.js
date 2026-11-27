@@ -29,9 +29,9 @@ module.exports = async function bundle (src, dst) {
       return css;
     }
 
-    const { owndirModulePath } = package;
+    const { spiderplantModulePath } = package;
     // if it's the root, it'll always apply, so we don't need a prefix
-    if (owndirModulePath == "/") {
+    if (spiderplantModulePath == "/") {
       return css;
     }
 
@@ -41,11 +41,11 @@ module.exports = async function bundle (src, dst) {
     // but that's a whole hike through the bushes, especially if two different modules import the same thing
     // therefore, for SIMPLICITY's sake, we will simply make external css global
     // on the assumption that that is the correct thing to do anyways most of the time
-    if (!owndirModulePath) {
+    if (!spiderplantModulePath) {
       return css;
     }
 
-    const moduleHash = owndirModulePath && "o" + crypto.createHash('sha1').update(owndirModulePath).digest('hex').slice(0,7);
+    const moduleHash = spiderplantModulePath && "o" + crypto.createHash('sha1').update(spiderplantModulePath).digest('hex').slice(0,7);
     const prefixer = Prefixer({
       prefix: `.${moduleHash}`,
       transform: (prefix, selector, prefixedSelector, filePath) => {
@@ -56,7 +56,7 @@ module.exports = async function bundle (src, dst) {
     });
 
     const prefixedCss = await postcss([prefixer]).process(css, { from: undefined });
-    console.log("wrapModuleCssInClass", { /*css, */ resolveDir, resolvePath,  package, owndirModulePath, moduleHash, /* prefixedCss */ })
+    console.log("wrapModuleCssInClass", { /*css, */ resolveDir, resolvePath,  package, spiderplantModulePath, moduleHash, /* prefixedCss */ })
     return prefixedCss.css;
   }
 

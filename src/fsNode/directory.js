@@ -54,9 +54,9 @@ function Directory (root, Interface) {
       return this.walk('/')
     },
 
-    // this getter will exist on fsNode, injected by OwnDir.injectFsInterface
+    // this getter will exist on fsNode, injected by Spiderplant.injectFsInterface
     // get module() {
-    //   return OwnDir(this.relativePath);
+    //   return Spiderplant(this.relativePath);
     // },
 
     text: async function (encoding) {
@@ -93,10 +93,10 @@ function Directory (root, Interface) {
     },
     
     // ignore permissions for now - need to rethink how this will be specified
-    canRead: async function () { return true; },
-    canWrite: async function () { return !this.path.includes(".owndir"); },
-    canReadAll: async function () { return true; },
-    canWriteAll: async function () { return !this.path.includes(".owndir"); },
+    canRead: async function () { return !this.path.includes(".git/") },
+    canWrite: async function () { return !this.path.includes(".spiderplant") && !this.path.includes(".git/") },
+    canReadAll: async function () { return !this.path.includes(".git/") },
+    canWriteAll: async function () { return !this.path.includes(".spiderplant") && !this.path.includes(".git/") },
   }
   Object.setPrototypeOf(Interface, DirProto);
 

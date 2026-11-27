@@ -10,19 +10,19 @@ const isServerSide = (
 
 const defaultFrame = function () {
   return <>
-      <h1>OwnDir, react client-side rendering plugin</h1>
+      <h1>Spiderplant, react client-side rendering plugin</h1>
       <p>You are seeing this page because no frame function has been provided.</p>
   </>
 }
 
-module.exports = function (owndir) {
+module.exports = function (spiderplant) {
   if (isServerSide) {
 
-    if (!owndir.frame) {
-      owndir.frame = defaultFrame
+    if (!spiderplant.frame) {
+      spiderplant.frame = defaultFrame
     }
 
-    owndir.O.routes.push(['get', '*',
+    spiderplant.S.routes.push(['get', '*',
       function (req, res, next) {
         // hardcode this shit for now, we'll get back to it later
         res.sendFile(resolve(__dirname, 'index.html'))

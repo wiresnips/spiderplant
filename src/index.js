@@ -18,7 +18,6 @@ const { FsServer: FsServerWs } = require('./fsNode/interface_bridge_ws_server.js
 const { FsRouter: FsRouterHttp } = require('./fsNode/interface_bridge_http_server.js')
 const StaticRouter = require('./utils/staticRouter.js');
 
-
 var args = (require('yargs/yargs')(process.argv.slice(2))
   .option('r', {
     alias: "run",
@@ -72,14 +71,13 @@ if (!fs.statSync(path).isDirectory()) {
   process.exit(1)
 }
 
-const rootOwndirPath = resolve(path, ".owndir");
-if (!fs.statSync(rootOwndirPath).isDirectory()) {
-  console.log(`${rootOwndirPath} is not a directory.`)
+const rootSpiderplantPath = resolve(path, ".spiderplant");
+if (!fs.statSync(rootSpiderplantPath).isDirectory()) {
+  console.log(`${rootSpiderplantPath} is not a directory.`)
   process.exit(1)
 }
 
-// we store the built artifacts "here" (with the owndir-server)
-// because we want to keep it (faster launch), and DON'T want to pollute the owndir itself
+// we store the intermediate build artifacts "here" (with the spiderplant-server)
 const pathHash = crypto.createHash('sha1').update(path).digest('base64url');
 const buildDir = resolve(__dirname, "..", "build", pathHash);
 

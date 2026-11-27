@@ -17,7 +17,7 @@
 <script>
 
 
-// indexedDB.deleteDatabase("owndir");
+// indexedDB.deleteDatabase("spiderplant");
 
 
 
@@ -70,7 +70,7 @@ setInterval(updateDisplay, 1000)
 
 
 var dbPromise = new Promise((resolve, reject) => {
-    const request = indexedDB.open('owndir', 1);
+    const request = indexedDB.open('spiderplant', 1);
     request.onupgradeneeded = (event) => {
         const db = event.target.result;
         db.createObjectStore('system-fs-handles', { keyPath: 'name' });

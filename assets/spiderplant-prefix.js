@@ -1,7 +1,7 @@
 /*
   This is not a complete file. 
   The "build" process is going to start with this, and inline a 
-  bunch of code that requires the `.owndir` modules of each directory
+  bunch of code that requires the `.spiderplant` modules of each directory
 
   Yes, that is literally how this works. 
   No, I am not ashamed of myself.
@@ -19,22 +19,22 @@ function addModule (path, mod, plugins) {
   const parent = modules[dirname(path)];
   if (parent) {
     Object.setPrototypeOf(mod, parent);
-    plugins = parent.O.plugins.filter(p => p.propagate).concat(plugins);
-    parent.O.children.push(mod)
-    parent.O.children.sort((a, b) => a.O.path > b.O.path ? 1 : -1);
+    plugins = parent.S.plugins.filter(p => p.propagate).concat(plugins);
+    parent.S.children.push(mod)
+    parent.S.children.sort((a, b) => a.S.path > b.S.path ? 1 : -1);
   }
 
   // don't allow the module to inherit O
   if (!mod.hasOwnProperty("O")) {
-    mod.O = {};
+    mod.S = {};
   }
-  mod.O.middleware = mod.O.middleware || [];
-  mod.O.routes = mod.O.routes || [];
-  mod.O.plugins = plugins;
-  mod.O.path = path;
-  mod.O.parent = parent;
-  mod.O.children = [];
-  mod.O.module = mod;
+  mod.S.middleware = mod.S.middleware || [];
+  mod.S.routes = mod.S.routes || [];
+  mod.S.plugins = plugins;
+  mod.S.path = path;
+  mod.S.parent = parent;
+  mod.S.children = [];
+  mod.S.module = mod;
 
   for (const plugin of plugins) {
     plugin(mod);
@@ -44,7 +44,7 @@ function addModule (path, mod, plugins) {
 }
 
 
-export function OwnDir (path) {
+export function Spiderplant (path) {
   path = resolve('/', path)
 
   const mod = modules[path]; // Object.create(modules[path]) 
@@ -54,7 +54,7 @@ export function OwnDir (path) {
 
   // if we didn't find the module, we need to create it
   // recurse backwards through the path, to ensure that ancestors are generated root-to-leaf
-  OwnDir(dirname(path)); 
+  Spiderplant(dirname(path)); 
   // having ensured our ancestry is in place, add ourselves 
   addModule(path, {}, []); 
 
@@ -62,12 +62,12 @@ export function OwnDir (path) {
   return modules[path]; // Object.create(modules[path])
 }
 
-OwnDir.injectFsRoot = function (fsNodeRoot) {
+Spiderplant.injectFsRoot = function (fsNodeRoot) {
 
   const mod = modules['/'];
   Object.setPrototypeOf(mod, {
     get fsNode() {
-      return fsNodeRoot.walk(this.O.path)
+      return fsNodeRoot.walk(this.S.path)
     },
     get directory() {
       return this.fsNode;
@@ -80,7 +80,7 @@ OwnDir.injectFsRoot = function (fsNodeRoot) {
   const DirProto = Object.getPrototypeOf(fsNodeRoot);
   Object.defineProperty(DirProto, 'module', {
     get: function () {
-      return OwnDir(this.relativePath);
+      return Spiderplant(this.relativePath);
     }
   })
   

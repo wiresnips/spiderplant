@@ -58,8 +58,8 @@ export function Tests (fsNodeRoot) {
     isEq("/d", nestedDir.walk("/d").absolutePath,
          "if you walk an absolute path from anywhere, you start at the root")
 
-    isEq("/.owndir", fsNodeRoot.walk(".owndir").absolutePath,
-         "you can walk into a .owndir")
+    isEq("/.spiderplant", fsNodeRoot.walk(".spiderplant").absolutePath,
+         "you can walk into a .spiderplant")
 
   })
 
@@ -126,7 +126,7 @@ export function Tests (fsNodeRoot) {
         "calling `children` on an fsNode that doesn't exist throws an exception")
     }
 
-    const codeDir = fsNodeRoot.walk(".owndir");
+    const codeDir = fsNodeRoot.walk(".spiderplant");
     is(await codeDir.children().then(() => true).catch(() => false),
        "you can look into write-protected directories")
   })
@@ -231,15 +231,15 @@ export function Tests (fsNodeRoot) {
     }
 
     try {
-      const illegalDir = await dir.makeDir(".owndir");
-      is(false, "cannot makeDir if the target is .owndir")
+      const illegalDir = await dir.makeDir(".spiderplant");
+      is(false, "cannot makeDir if the target is .spiderplant")
     } catch (exception) {
       isEq(
         {success: false,
          status: status.forbidden,
-         error: "fixtures/fsNode.makeDir/.owndir cannot be written"},
+         error: "fixtures/fsNode.makeDir/.spiderplant cannot be written"},
         exception,
-        "cannot makeDir if the target is .owndir")
+        "cannot makeDir if the target is .spiderplant")
     }
   })
 
@@ -332,13 +332,13 @@ export function Tests (fsNodeRoot) {
 
     // what happens when we touch a path that's disallowed?
     try {
-      const unwritableFile = await dir.root.touch(".owndir/");
+      const unwritableFile = await dir.root.touch(".spiderplant/");
       is(false, "cannot call `touch` on an fsNode cannot be created (ie because it's in a write-protected directory)")
     } catch (exception) {
       isEq(
         {success: false,
          status: status.forbidden,
-         error: ".owndir cannot be written"},
+         error: ".spiderplant cannot be written"},
         exception,
         "cannot call `touch` on an fsNode cannot be created (ie because it's in a write-protected directory)")
     }
@@ -380,7 +380,7 @@ export function Tests (fsNodeRoot) {
          "after delete: file2 doesn't exist");
 
     // delete a path that is not allowed
-    // because folder-2 contains a .owndir folder, it should NOT be allowed to be deleted
+    // because folder-2 contains a .spiderplant folder, it should NOT be allowed to be deleted
     // HOWEVER, we have not yet sorted out any kind of sane model for permissioning, so this will stay off for now
     /*
     const folder2 = dir.walk("folder-2")

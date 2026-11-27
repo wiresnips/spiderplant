@@ -30,7 +30,7 @@ export default {
     </>
   },
 
-  title: "OwnDir CSR root",
+  title: "Spiderplant CSR root",
 
   main: () => {},
 }

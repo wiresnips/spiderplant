@@ -1,5 +1,5 @@
 
-const defaultIcon = "🕮";
+const defaultIcon = "🪴"; // "🕮";
 
 function favicon (icon) {
   icon = icon || defaultIcon
@@ -13,8 +13,8 @@ function favicon (icon) {
 `
 }
 
-module.exports = function (owndir) {
-  owndir.O.routes.push(
+module.exports = function (spiderplant) {
+  spiderplant.S.routes.push(
     ["get", "/favicon.ico", 
       async function (req, res, next) {
         res.setHeader("content-type", "image/svg+xml")

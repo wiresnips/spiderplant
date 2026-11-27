@@ -14,7 +14,7 @@ const defaultBundlerServer = require('./defaults/server/bundler/index.js')
 const defaultBundlerClient = require('./defaults/client/bundler/index.js')
 
 async function bundle (root, buildDir, platform, forceBuild) {
-  // root       : target directory-tree for which the .owndir is being built
+  // root       : target directory-tree for which the .spiderplant is being built
   // buildDir   : build artifacts are kept here
   // platform   : "client" or "server" - anything else is a mistake
   // forceBuild : if true, ignore the existing dist.js and rebuild
@@ -41,13 +41,13 @@ async function bundle (root, buildDir, platform, forceBuild) {
   // load the platform-bundler (custom or default)
   let bundler;
   const platformBundlerDir = resolve(platformDir, "bundler");
-  const customPlatformBundlerDir = resolve(root, ".owndir", "build", platform, "bundler");
+  const customPlatformBundlerDir = resolve(root, ".spiderplant", "build", platform, "bundler");
   if (await isDir(customPlatformBundlerDir)) {
     console.log(`using custom ${platform} bundler`)
     await fsp.cp(customPlatformBundlerDir, platformBundlerDir, {recursive: true});
 
     // our bundler can have it's own requirements (ie, something like webpack or esbuild)
-    // since this is brought by the .owndir, we can't rely on everything being present
+    // since this is brought by the .spiderplant, we can't rely on everything being present
     await install(platformBundlerDir, yarnGlobalFolder);
     bundler = await require(platformBundlerDir);
   }
@@ -60,7 +60,7 @@ async function bundle (root, buildDir, platform, forceBuild) {
 
   // copy the platform-package into <platformDir>/package, either from the default build OR from the custom build
   const platformPackageDir = resolve(platformDir, "package");
-  const customPlatformPackageDir = resolve(root, ".owndir", "build", platform, "package");
+  const customPlatformPackageDir = resolve(root, ".spiderplant", "build", platform, "package");
   if (await isDir(customPlatformPackageDir)) {
     // console.log(`using custom ${platform} package`)
     await fsp.cp(customPlatformPackageDir, platformPackageDir, {recursive: true});
@@ -73,7 +73,7 @@ async function bundle (root, buildDir, platform, forceBuild) {
 
   // copy the platform-statics into <platformDir>/static, either from the default build OR from the custom build
   const platformStaticDir = resolve(platformDir, "static");
-  const customPlatformStaticDir = resolve(root, ".owndir", "build", platform, "static");
+  const customPlatformStaticDir = resolve(root, ".spiderplant", "build", platform, "static");
   if (await isDir(customPlatformStaticDir)) {
     // console.log(`using custom ${platform} /static`)
     await fsp.cp(customPlatformStaticDir, platformStaticDir, {recursive: true});
@@ -100,9 +100,9 @@ async function bundle (root, buildDir, platform, forceBuild) {
   }
 
   // if present, copy any static assets 
-  const owndirStaticDir = resolve(root, ".owndir", "static");
+  const spiderplantStaticDir = resolve(root, ".spiderplant", "static");
   if (await isDir(platformStaticDir)) {
-    await fsp.cp(platformStaticDir, owndirStaticDir, {dereference: true, recursive: true});
+    await fsp.cp(platformStaticDir, spiderplantStaticDir, {dereference: true, recursive: true});
   }
 
   return distPath;

@@ -1,48 +1,48 @@
-# OwnDir Module
+# Spiderplant Module
 
 ## Overview
-It should be noticed that OwnDir does it's best to stay out from underfoot in the Module. Almost everything has been tucked away in the `module.O` object.
+It should be noticed that Spiderplant does it's best to stay out from underfoot in the Module. Almost everything has been tucked away in the `module.S` object.
 
 > TODO: brief explanation of module-folder relationship
 > - heredity (and exceptions thereto)
 > - routing
 > - plugins
 
-> I don't actually remember why I pulled specifically `directory` up a level. Perhaps it was simply to cut down on the boiler plate of climbing through `this.O.directory` every damned time you wanted to read a file? Still seems odd, maybe reconsider.
+> I don't actually remember why I pulled specifically `directory` up a level. Perhaps it was simply to cut down on the boiler plate of climbing through `this.S.directory` every damned time you wanted to read a file? Still seems odd, maybe reconsider.
 
 > TODO: pointer outwards to notes on build, eager and lazy module compilation, etc.
 
-> TODO: is the module-centric heirarchical navigation obsolete? what am I actually using `O.parent` and `O.children` for?
+> TODO: is the module-centric heirarchical navigation obsolete? what am I actually using `S.parent` and `S.children` for?
 > mmmkay, looks like it _is_ useful for plugins and such, to be able to navigate specifically along modules (ie, and not into directories that were excluded by Build). Although ... only a couple of them, and only fairly old ones ... something to consider for the cutting-room floor?)
 
 ## Properties
 ### `directory: FsNode`
-The FsNode of the folder represented by this OwnDir. For pedantry's sake, let's clarify that this does **not** mean the `.owndir` folder, it means the containing folder. Ie, in the following structure:
+The FsNode of the folder represented by this Spiderplant module. For pedantry's sake, let's clarify that this does **not** mean the `.spiderplant` folder, it means the containing folder. Ie, in the following structure:
 ```
 foo/
-└─ bar/          <= owndir.directory gives this one
-   └─ .owndir/   <= NOT this one
+└─ bar/             <= spiderplant.directory gives this one
+   └─ .spiderplant/ <= NOT this one
 ```
 
-### `O.children: OwnDir[]`
+### `S.children: Spiderplant[]`
 An array of the modules of child folders. 
 
-### `O.module: OwnDir`
+### `S.module: Spiderplant`
 Backlink from `module.O` up to `module` again. 
 
-### `O.parent: OwnDir`
+### `S.parent: Spiderplant`
 Reference to this module's parent module (if any).
 
-### `O.middleware`
+### `S.middleware`
 A list of request-handlers that take precendence over children's handlers. See [routing]().
 
-### `O.routes`
+### `S.routes`
 A list of request-handlers that go _after_ children's handlers. See [routing]().
 
-### `O.path: string`
+### `S.path: string`
 The absolute path to the target folder. Same as [directory.absolutePath](#path-string).
 
-### `O.plugins: function[]`
+### `S.plugins: function[]`
 A list of the plugin functions that were applied to this module when it was instantiated. Intended for internal use. (I use it to keep track of which plugins to propagate to children. Not sure what else you'd do...)
 
 ----
@@ -50,7 +50,7 @@ A list of the plugin functions that were applied to this module when it was inst
 # FsNode
 
 ## Overview
-An object representing a filepath. All paths are relative to the root OwnDir.
+An object representing a filepath. All paths are relative to the root Spiderplant.
 
 ### Highlights:
 - navigation: [path](#path-string), [name](#name-string), [walk](#walk-path--fsnode), [parent](#parent-fsnode), [root](#root-fsnode)
@@ -63,12 +63,12 @@ An object representing a filepath. All paths are relative to the root OwnDir.
 ## Properties
 
 ### `absolutePath: string`
-The absolute path of the FsNode. Note that (currently) this works differently in the client than the server, because the client doesn't know where the root OwnDir is in the underlying filesystem. Therefore, in the server, this includes the path _to_ the root, but in the client that's foreshortened to `"/"`.
+The absolute path of the FsNode. Note that (currently) this works differently in the client than the server, because the client doesn't know where the root Spiderplant is in the underlying filesystem. Therefore, in the server, this includes the path _to_ the root, but in the client that's foreshortened to `"/"`.
 > This difference is stupid, so it may change. The trouble is in getting the information _to_ the client, in a way that's legible to custom clients (ie, user-provided versions of what's in `assets/client-default/module/index.jsx`, strictly theoretically). 
-> Probably the way to do this is to include it in the build (server doesn't need it, but that's fine), as a property of the `OwnDir` constructor exported by `assets/owndir-prefix.js`.
+> Probably the way to do this is to include it in the build (server doesn't need it, but that's fine), as a property of the `Spiderplant` constructor exported by `assets/spiderplant-prefix.js`.
 
-### `module: OwnDir`
-The OwnDir module. See [OwnDir modules](#owndir-module) to learn more.
+### `module: Spiderplant`
+The Spiderplant module. See [Spiderplant modules](#spiderplant-module) to learn more.
   
 ### `name: string`
 The last segment of `path`, ie if our FsNode is `/foo/bar/baz`, our `name` is `"baz"`. 
@@ -78,15 +78,15 @@ This node's parent folder, as an FsNode.
 Alias of `fsNode.walk('..')`
 
 ### `path: string`
-The path to the FsNode relative to the root OwnDir. For the root, this is the empty string, `""`.
+The path to the FsNode relative to the root Spiderplant. For the root, this is the empty string, `""`.
 Alias of `relativePath`
 
 ### `relativePath: string`
-The path to the FsNode relative to the root OwnDir. For the root, this is the empty string, `""`.
+The path to the FsNode relative to the root Spiderplant. For the root, this is the empty string, `""`.
 Alias of `path`
 
 ### `root: FsNode`
-Shortcut to the top of the OwnDir directory structure.
+Shortcut to the top of the Spiderplant directory structure.
 Alias of `fsNode.walk('/')`
 
 ### `router: Router`
@@ -210,7 +210,7 @@ arguments:
 returns:
 - FsNode representing the new path (relative to the starting point, if the given path was relative).
 
-It is only possible to traverse to children of the root OwnDir folder. Attempting to leave will throw an "Out of Bounds" error.
+It is only possible to traverse to children of the root Spiderplant folder. Attempting to leave will throw an "Out of Bounds" error.
 
 ### `write: async (path, data, opts) => FsNode`
 arguments:

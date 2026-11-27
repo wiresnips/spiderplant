@@ -2,7 +2,7 @@ const express = require('express')
 const { dirname, resolve, relative } = require("path")
 const { exists, isDir, isFile, dirChildren } = require('./fs.js')
 
-const staticPathSuffix = "/.owndir/static";
+const staticPathSuffix = "/.spiderplant/static";
 
 
 /*
@@ -66,15 +66,15 @@ const handlerCache = {};
 
 async function fsNodeStaticHandler (fsNode) {
   const { relativePath } = fsNode;
-  console.log("fsNodeStaticHandler 1", fsNode, handlerCache[relativePath])
+  // console.log("fsNodeStaticHandler 1", fsNode, handlerCache[relativePath])
 
   if (handlerCache[relativePath]) {
-    console.log("fsNodeStaticHandler 1.5", fsNode, handlerCache[relativePath])
+    // console.log("fsNodeStaticHandler 1.5", fsNode, handlerCache[relativePath])
     return handlerCache[relativePath];
   }
   
   const isRoot = fsNode.relativePath == "";
-  const staticPath = resolve(fsNode.absolutePath, ".owndir", "static");
+  const staticPath = resolve(fsNode.absolutePath, ".spiderplant", "static");
   const hasStatic = await isDir(staticPath);
 
   const staticHandler = hasStatic && express.static(staticPath);
@@ -88,6 +88,10 @@ async function fsNodeStaticHandler (fsNode) {
                                                             staticHandler(req, res, parentNext)};}
   else if (!parentHandler && !staticHandler) { handler = (req, res, next) => next(); }
 
+  handlerCache[relativePath] = handler;
+  return handler;
+
+  /*
   const wrappedHandler = (req, res, next) => {
     console.log("wrappedHandler", {
       url: req.url,
@@ -103,12 +107,10 @@ async function fsNodeStaticHandler (fsNode) {
 
     handler(req, res, next);
   }
-
   handlerCache[relativePath] = wrappedHandler;
-
-  console.log("fsNodeStaticHandler 1", fsNode, handlerCache[relativePath])
-
+  // console.log("fsNodeStaticHandler 1", fsNode, handlerCache[relativePath])
   return wrappedHandler;
+  */
 }
 
 
@@ -129,7 +131,7 @@ function StaticHandler (fsNodeRoot) {
     const handler = await fsNodeStaticHandler(fsNode);
 
 
-    console.log("staticHandler", {reqPathRel, root, existingAbsPath, existingRelPath, staticPath, fsNode, handler});
+    // console.log("staticHandler", {reqPathRel, root, existingAbsPath, existingRelPath, staticPath, fsNode, handler});
 
     req.url = "/" + staticPath;
     handler(req, res, next);

@@ -1,6 +1,6 @@
 
 /*
-  Assemble the common '.owndir' code that is going to be imported by each build
+  Assemble the common '.spiderplant' code that is going to be imported by each build
 */
 
 const _ = require('lodash')
@@ -21,9 +21,9 @@ const genSym = (() => {
 async function dependencySpec (root, absPath, dst) {
   // possible scenarios:
   // 1- we are an empty directory, or non-javascript file
-  // 2- we are a naked file, /.owndir.jsx
+  // 2- we are a naked file, /.spiderplant.jsx
   // 3- we are a proper module, with a package.json
-  // 4- we are a half-assed module, /.owndir/index.jsx (no package.json given)
+  // 4- we are a half-assed module, /.spiderplant/index.jsx (no package.json given)
 
   const symbol = genSym(relative(root, absPath).replaceAll(/[^\w]+/g, '_'));
   const depPath = resolve(dst, 'dependencies', symbol);
@@ -62,7 +62,7 @@ async function configurePackage (spec, moduleRelPath) {
     package.version = "0.0.0";
   }
 
-  package.owndirModulePath = "/" + moduleRelPath;
+  package.spiderplantModulePath = "/" + moduleRelPath;
 
   await fsp.writeFile(packagePath, JSON.stringify(package, null, 2))
 }
@@ -78,13 +78,13 @@ async function assemble (src, dst) {
     return false;  
   }
 
-  // lodash is used in the owndir-prefix boilerplate
+  // lodash is used in the spiderplant-prefix boilerplate
   let dependencies = {
     "lodash": "^4.17.0"
   }
 
   const jsFragments = [
-    await fsp.readFile(`${__dirname}/../../assets/owndir-prefix.js`, 'utf-8')
+    await fsp.readFile(`${__dirname}/../../assets/spiderplant-prefix.js`, 'utf-8')
   ];
 
   async function assembleNode (absPath) {
@@ -95,24 +95,24 @@ async function assemble (src, dst) {
       return;
     }
 
-    const owndirCandidates = ((await fsp.readdir(absPath))
-      .filter(relPath => relPath.startsWith('.owndir'))
+    const spiderplantCandidates = ((await fsp.readdir(absPath))
+      .filter(relPath => relPath.startsWith('.spiderplant'))
       .map(relPath => resolve(absPath, relPath))
       .sort((a,b) => a.length - b.length)
     );
 
-    if (!_.isEmpty(owndirCandidates)) {
-      const spec = await dependencySpec(src, owndirCandidates[0], dst)
+    if (!_.isEmpty(spiderplantCandidates)) {
+      const spec = await dependencySpec(src, spiderplantCandidates[0], dst)
 
-      const pluginDir = resolve(absPath, '.owndir', 'plugins')
+      const pluginDir = resolve(absPath, '.spiderplant', 'plugins')
       const plugins = await Promise.all(
         (await dirChildren(pluginDir))
           .map(depPath => dependencySpec(src, depPath, dst))
        );
 
-      const owndirDependencySpecs = [spec, ...plugins];
+      const spiderplantDependencySpecs = [spec, ...plugins];
 
-      for (let spec of owndirDependencySpecs) {
+      for (let spec of spiderplantDependencySpecs) {
         jsFragments.push(spec.includeDepJs);
 
         if (spec.emptyModule) {
@@ -141,7 +141,7 @@ addModule(
 
     await (fsp.readdir(absPath)
       .then(relPaths => relPaths
-        .filter(rel => !rel.startsWith('.owndir'))
+        .filter(rel => !rel.startsWith('.spiderplant'))
         .map(rel => assembleNode(resolve(absPath, rel)))
       )
       .then(x => Promise.all(x))
@@ -156,10 +156,10 @@ addModule(
   );
 
   const packageJson = {
-    name: "owndir.bundle",
+    name: "spiderplant.bundle",
     dependencies,
     files: ["index.js"],
-    owndirModulePath: "/"
+    spiderplantModulePath: "/"
   }
 
   await fsp.writeFile(

@@ -11,7 +11,7 @@ import * as test_cssLoading from "./test/css-loading.js";
 
   test code is NOT embedded with test data
     consider testing routes
-    - I need an owndir that sets up a route
+    - I need a spiderplant that sets up a route
     - I need a test that _validates_ the route
         should this test live inside the node that it's validating?
 */
@@ -62,7 +62,7 @@ export default {
 
 
     return <main>
-      <h1>OwnDir Test Suite</h1>
+      <h1>Spiderplant Test Suite</h1>
 
       {tests.map(({label, phase, results, errors}, ti) => {
         const failed = errors?.length > 0;

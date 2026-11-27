@@ -1,5 +1,5 @@
 {
-  "name": "owndir",
+  "name": "spiderplant",
   "version": "0.0.27",
   "description": "",
   "homepage": "https://github.com/wiresnips/owndir",
@@ -17,10 +17,11 @@
     "cleanup": "rm -R ./build; exit 0",
     "clean-test": "npm run cleanup; npm run test",
     "reset-test-server": "rm -rf test-server/fixtures || true ; cp -r test-server/fixtures.base test-server/fixtures ; find test-server/fixtures | grep .gitkeep | xargs rm",
-    "test-server": "clear; npm run reset-test-server; node src/index2.js -b -v -p 3233 test-server"
+    "test-server": "clear; npm run reset-test-server; node src/index.js -b -v -p 3233 test-server",
+    "test2": "node src/index2.js -p 3232"
   },
   "bin": {
-    "owndir": "./bin/owndir.js"
+    "spiderplant": "./bin/spiderplant.js"
   },
   "dependencies": {
     "@esbuild-plugins/node-globals-polyfill": "^0.2.3",
@@ -33,10 +34,13 @@
     "anymatch": "^3.1.2",
     "body-parser": "^1.20.1",
     "chokidar": "^3.5.3",
+    "env-paths": "^4.0.0",
     "esbuild": "^0.25.9",
     "esbuild-sass-plugin": "^3.3.1",
     "express": "^4.17.1",
     "express-session": "^1.19.0",
+    "isomorphic-git": "^1.43.3",
+    "libp2p": "^3.3.11",
     "lodash": "^4.18.0",
     "methods": "~1.1.2",
     "mime": "^3.0.0",
@@ -45,6 +49,6 @@
     "postcss-prefix-selector": "^2.1.1",
     "tmp": "^0.2.6",
     "ws": "^8.18.1",
-    "yargs": "^17.0.1"
+    "yargs": "^18.0.0"
   }
 }

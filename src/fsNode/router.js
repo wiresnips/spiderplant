@@ -22,16 +22,16 @@ function reqInfo (req) {
 const fsNodeHandlerCache = {};
 
 
-function specRouter (spec, owndir) {
+function specRouter (spec, spiderplant) {
   const router = express.Router();
-  router.label = `specRouter ${owndir.directory.absolutePath}`
+  router.label = `specRouter ${spiderplant.directory.absolutePath}`
   router.spec = spec
 
   /*
   router.use((req, res, next) => { 
     console.log(
       "specRouter", 
-      owndir.directory.absolutePath, 
+      spiderplant.directory.absolutePath, 
       reqInfo(req),
       spec
     ); 
@@ -40,18 +40,18 @@ function specRouter (spec, owndir) {
   //*/
 
   router.use(async (req, res, next) => {
-    const info = await owndir.directory.info();
+    const info = await spiderplant.directory.info();
     if (info) {
       info.isDirectory
-        ? process.chdir(owndir.directory.absolutePath)
-        : process.chdir(owndir.directory.parent.absolutePath);        
+        ? process.chdir(spiderplant.directory.absolutePath)
+        : process.chdir(spiderplant.directory.parent.absolutePath);        
     }
     next();
   })
   
   spec.forEach(([method, path, ...handlers]) => {
-    // console.log("SPEC METHOD", {owndir, spec, path, method, handlers});
-    router[method](path, ...handlers.map(h => h.bind(owndir)))
+    // console.log("SPEC METHOD", {spiderplant, spec, path, method, handlers});
+    router[method](path, ...handlers.map(h => h.bind(spiderplant)))
   })
 
   return router;
@@ -99,22 +99,22 @@ function FsReqHandler (fsNode) {
     return cacheHit;
   }
 
-  const owndir = fsNode.module;
-  const {middleware, routes} = owndir.O;
+  const spiderplant = fsNode.module;
+  const {middleware, routes} = spiderplant.O;
 
   const isRoot = fsNode.relativePath == "";
   const relPath = isRoot ? "" : "/" + fsNode.name;
   const relPathLen = relPath.length;
 
-  const middlewareRouter = specRouter(middleware, owndir);
+  const middlewareRouter = specRouter(middleware, spiderplant);
   const childRouter = childrenRouter(fsNode);
-  const routesRouter = specRouter(routes, owndir);
+  const routesRouter = specRouter(routes, spiderplant);
 
   const fsNodeHandler = async function (req, res, next) {
     /*
     console.log(
       "fsNodeReqHandler", 
-      owndir.directory.absolutePath, 
+      spiderplant.directory.absolutePath, 
       reqInfo(req),
       {isRoot, "fsNode.relativePath": fsNode.relativePath, relPath, relPathLen},
       fsNode,
@@ -143,7 +143,7 @@ function FsReqHandler (fsNode) {
   }
 
   const router = express.Router();
-  const staticPath = resolve(fsNode.absolutePath, ".owndir", "static");
+  const staticPath = resolve(fsNode.absolutePath, ".spiderplant", "static");
   router.use(express.static(staticPath));
   router.use(fsNodeHandler);
 
