@@ -5,7 +5,6 @@ It should be noticed that Spiderplant does it's best to stay out from underfoot 
 
 > TODO: brief explanation of module-folder relationship
 > - heredity (and exceptions thereto)
-> - routing
 > - plugins
 
 > I don't actually remember why I pulled specifically `directory` up a level. Perhaps it was simply to cut down on the boiler plate of climbing through `this.S.directory` every damned time you wanted to read a file? Still seems odd, maybe reconsider.
@@ -32,12 +31,6 @@ Backlink from `module.O` up to `module` again.
 
 ### `S.parent: Spiderplant`
 Reference to this module's parent module (if any).
-
-### `S.middleware`
-A list of request-handlers that take precendence over children's handlers. See [routing]().
-
-### `S.routes`
-A list of request-handlers that go _after_ children's handlers. See [routing]().
 
 ### `S.path: string`
 The absolute path to the target folder. Same as [directory.absolutePath](#path-string).
@@ -88,10 +81,6 @@ Alias of `path`
 ### `root: FsNode`
 Shortcut to the top of the Spiderplant directory structure.
 Alias of `fsNode.walk('/')`
-
-### `router: Router`
-  Note: this is a server-only property, intended for internal use.
-  http://expressjs.com/en/4x/api.html#router
 
 
 ## Methods

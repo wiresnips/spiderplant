@@ -13,7 +13,6 @@ const assemble = require('./build/assemble.js')
 const bundle = require('./build/bundle.js')
 
 const FsInterface = require('./fsNode/interface_server.js')
-const router = require('./fsNode/router.js')
 const { FsServer: FsServerWs } = require('./fsNode/interface_bridge_ws_server.js')
 const { FsRouter: FsRouterHttp } = require('./fsNode/interface_bridge_http_server.js')
 const StaticRouter = require('./utils/staticRouter.js');
